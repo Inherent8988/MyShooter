@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { $, clamp } from './utils.js?v=6';
-import { MAG, PLAYER_SPAWNS } from './config.js?v=6';
-import { S, player, keys, joy, bots } from './state.js?v=6';
-import { moveWithCollision } from './physics.js?v=6';
-import { updateHud, updateScore } from './hud.js?v=6';
-import { leaveCar, carPlayer, carCamera, updateFovBoost, updatePrompts } from './cars.js?v=6';
+import { $, clamp } from './utils.js?v=7';
+import { MAG, PLAYER_SPAWNS, CAR_DAMAGE } from './config.js?v=7';
+import { S, player, keys, joy, bots } from './state.js?v=7';
+import { moveWithCollision } from './physics.js?v=7';
+import { updateHud, updateScore } from './hud.js?v=7';
+import { leaveCar, carPlayer, carCamera, updateFovBoost, updatePrompts } from './cars.js?v=7';
 
 /* Игрок: спавн, урон, движение, камера */
 
@@ -29,7 +29,7 @@ export function resetPlayer(full) {
 
 export function damagePlayer(dmg) {
   if (!player.alive) return;
-  if (player.car) dmg *= 0.45;   // в машине урона меньше
+  if (player.car) dmg *= CAR_DAMAGE;   // в машине урона меньше
   player.hp -= dmg;
   player.sinceHit = 0;
   const d = $('dmg');

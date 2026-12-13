@@ -1,4 +1,4 @@
-import { MAG } from './config.js?v=6';
+import { MAG } from './config.js?v=7';
 
 /* Общее изменяемое состояние игры (то, что нужно нескольким файлам сразу) */
 export const S = {

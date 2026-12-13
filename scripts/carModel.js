@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { S, rayMeshes, cars } from './state.js?v=6';
+import { S, rayMeshes, cars } from './state.js?v=7';
 
 /* Модель машины (перед = -Z, справа = +X), собирается из простых блоков */
 

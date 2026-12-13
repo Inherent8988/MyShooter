@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { S, colliders, rayMeshes } from './state.js?v=6';
-import { texRepeat, signTexture } from './textures.js?v=6';
-import { createCar } from './carModel.js?v=6';
-import { loadBBModel } from './bbmodel.js?v=6';
-import { CRATE_MODEL } from './config.js?v=6';
+import { S, colliders, rayMeshes } from './state.js?v=7';
+import { texRepeat, signTexture } from './textures.js?v=7';
+import { createCar } from './carModel.js?v=7';
+import { loadBBModel } from './bbmodel.js?v=7';
+import { CRATE_MODEL } from './config.js?v=7';
 
 /* Карта «Блок-Пост»: все постройки, стены, машины, деревья */
 

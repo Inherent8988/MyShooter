@@ -25,6 +25,9 @@ export const ROUND_TIME = 600;   // длина раунда в секундах 
 export const RESULTS_TIME = 12;  // сколько секунд висит табло итогов до выхода в меню
 export const CRATE_MODEL = 'models/Box/box.bbmodel';   // модель коробки (декор карты)
 
+export const CAR_DAMAGE = 0.2;   // во сколько раз урон в машине меньше обычного (0.2 = в 5 раз)
+export const ANIMATED_SKY = false; // живые облака (красиво, но заметно грузит видеокарту)
+
 export const SHOT_SOUND = 'pistol_shoot.mp3';
 export const RADIO_TRACKS = ['car_radio01.wav', 'car_radio02.wav', 'car_radio03.wav'];
 

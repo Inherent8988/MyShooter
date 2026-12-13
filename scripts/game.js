@@ -1,21 +1,21 @@
 import * as THREE from 'three';
-import { $ } from './utils.js?v=6';
-import { isTouch, TIER, BOT_COUNT, basePR } from './config.js?v=6';
-import { settings } from './settings.js?v=6';
-import { S, player, bots } from './state.js?v=6';
-import { show } from './screens.js?v=6';
-import { buildMap, loadCrateModels } from './map.js?v=6';
-import { buildGun, shoot, updateGun } from './weapon.js?v=6';
-import { createBot, spawnBot, updateBot } from './bots.js?v=6';
-import { buildPlayerProxy, resetPlayer, updatePlayer } from './player.js?v=6';
-import { updateEffects } from './effects.js?v=6';
-import { updateScore } from './hud.js?v=6';
-import { initAudioCtx } from './audio.js?v=6';
-import { reconcileRadio } from './radio.js?v=6';
-import { resetCars, updateCars } from './cars.js?v=6';
-import { createLights, initSky, applyShaders, adaptRes, resetAdapt, renderFrame, resizeFx } from './shaders.js?v=6';
-import { lockPointer, idleJoy } from './input.js?v=6';
-import { startRound, tickRound } from './round.js?v=6';
+import { $ } from './utils.js?v=7';
+import { isTouch, TIER, BOT_COUNT, basePR } from './config.js?v=7';
+import { settings } from './settings.js?v=7';
+import { S, player, bots } from './state.js?v=7';
+import { show } from './screens.js?v=7';
+import { buildMap, loadCrateModels } from './map.js?v=7';
+import { buildGun, shoot, updateGun } from './weapon.js?v=7';
+import { createBot, spawnBot, updateBot } from './bots.js?v=7';
+import { buildPlayerProxy, resetPlayer, updatePlayer } from './player.js?v=7';
+import { updateEffects } from './effects.js?v=7';
+import { updateScore } from './hud.js?v=7';
+import { initAudioCtx } from './audio.js?v=7';
+import { reconcileRadio } from './radio.js?v=7';
+import { resetCars, updateCars } from './cars.js?v=7';
+import { createLights, initSky, applyShaders, adaptRes, resetAdapt, renderFrame, resizeFx } from './shaders.js?v=7';
+import { lockPointer, idleJoy } from './input.js?v=7';
+import { startRound, tickRound } from './round.js?v=7';
 
 /* Главный файл игры: создание сцены, старт, игровой цикл */
 

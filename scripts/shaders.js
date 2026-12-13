@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { isTouch, TIER, SUN_DIR, basePR } from './config.js?v=6';
-import { settings } from './settings.js?v=6';
-import { S } from './state.js?v=6';
+import { isTouch, TIER, SUN_DIR, basePR, ANIMATED_SKY } from './config.js?v=7';
+import { settings } from './settings.js?v=7';
+import { S } from './state.js?v=7';
 
 /* ---------------------------------------------------------------------
    INHERENT SHADERS — небо, мягкие тени, отражения, bloom, цветокоррекция
    + свет сцены (солнце) и итоговый рендер кадра
 --------------------------------------------------------------------- */
 let sun, hemi, sky, skyMat, envTex, composer;
-let shadersOn = false, fxLoading = false;
+let shadersOn = false, fxLoading = false, bloomPass = null, useComposer = true;
+let fxLevel = 0, fxLow = 0, fxStart = 0;   // авто-упрощение эффектов, если FPS низкий
 
 // Свет сцены: солнце с тенями + мягкий свет неба
 export function createLights() {
@@ -129,7 +130,7 @@ function bakeSky() {
 }
 
 function quality(on) {
-  if (TIER === 'high') return on ? { shadow: 4096, H: 60 } : { shadow: 2048, H: 60 };
+  if (TIER === 'high') return on ? { shadow: 2048, H: 45 } : { shadow: 2048, H: 60 };
   if (TIER === 'mid')  return on ? { shadow: 2048, H: 36 } : { shadow: 1024, H: 36 };
   return on ? { shadow: 1024, H: 28 } : { shadow: 1024, H: 36 };
 }
@@ -150,8 +151,24 @@ export function applyRes() {
   if (composer) composer.setPixelRatio(pr);
 }
 
+// Если с шейдерами FPS стабильно ниже 35 — по шагам упрощаем эффекты (разрешение не трогаем)
+function adaptFx(fps) {
+  if (!shadersOn || !S.inited || !S.playing || S.paused || document.hidden) { fxLow = 0; return; }
+  if (performance.now() - fxStart < 5000) return;
+  fxLow = fps < 35 ? fxLow + 1 : 0;
+  if (fxLow < 3 || fxLevel >= 3) return;
+  fxLevel++; fxLow = 0; fxStart = performance.now();
+  if (fxLevel === 1 && bloomPass) bloomPass.enabled = false;                       // 1) без bloom
+  if (fxLevel === 2) {                                                              // 2) тени полегче
+    sun.shadow.mapSize.set(1024, 1024);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+  if (fxLevel === 3) useComposer = false;                                           // 3) без постобработки
+}
+
 let adaptStart = 0, lowCnt = 0, highCnt = 0;
 export function adaptRes(fps) {
+  adaptFx(fps);
   if (!settings.autoRes || !S.inited || !S.playing || S.paused || document.hidden) { lowCnt = highCnt = 0; return; }
   if (performance.now() - adaptStart < 4000) return;
   const minS = 0.6;
@@ -174,11 +191,16 @@ async function loadComposer() {
       import('three/addons/postprocessing/OutputPass.js'),
     ]);
     const w = window.innerWidth, h = window.innerHeight, pr = S.renderer.getPixelRatio();
-    const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: isTouch ? 0 : 4 });
+    const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: isTouch ? 0 : (pr >= 1.5 ? 2 : 4) });
     const c = new ec.EffectComposer(S.renderer, rt);
     c.setSize(w, h);
     c.addPass(new rp.RenderPass(S.scene, S.camera));
-    c.addPass(new ub.UnrealBloomPass(new THREE.Vector2(w, h), 0.5, 0.7, 0.85));
+    // bloom считаем в половинном разрешении — почти не видно глазу, зато заметно быстрее
+    const bp = new ub.UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.5, 0.7, 0.85);
+    const origSetSize = bp.setSize.bind(bp);
+    bp.setSize = (bw, bh) => origSetSize(Math.max(1, bw >> 1), Math.max(1, bh >> 1));
+    bloomPass = bp;
+    c.addPass(bp);
     c.addPass(new sp.ShaderPass(GRADE));
     c.addPass(new op.OutputPass());
     composer = c;
@@ -192,7 +214,7 @@ export function applyShaders(on) {
   if (!sky) return;   // сцена ещё не создана — применится при старте игры
   on = !!on;
   shadersOn = on;
-  const live = on && TIER === 'high';          // анимированное небо только на ПК
+  const live = on && TIER === 'high' && ANIMATED_SKY;   // живое небо (по умолчанию выключено — тяжёлое)
   if (on && !skyCube) bakeSky();
   if (!bgColor) bgColor = S.scene.background.clone();
   sky.visible = live;
@@ -218,7 +240,10 @@ export function applyShaders(on) {
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     sun.shadow.mapSize.set(q.shadow, q.shadow);
   }
-  if (TIER !== 'high') S.renderer.shadowMap.needsUpdate = true;
+  S.renderer.shadowMap.autoUpdate = !(TIER !== 'high' || on);   // с шейдерами тени обновляются через кадр
+  S.renderer.shadowMap.needsUpdate = true;
+  fxLevel = 0; fxLow = 0; useComposer = true;
+  if (bloomPass) bloomPass.enabled = true;
 
   S.renderer.toneMapping = on ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
   S.renderer.toneMappingExposure = 1.05;
@@ -230,7 +255,7 @@ export function applyShaders(on) {
       // телефон среднего уровня: отражения только у металла, слабый — без отражений
       m.envMap = (on && TIER === 'mid' && m.metalness > 0.05) ? envTex : null;
       // бамп-карты (рельеф) — только на ПК
-      if (m.map && !m.userData.noFx) { m.bumpMap = (on && TIER === 'high') ? m.map : null; m.bumpScale = 1.2; }
+      if (m.bumpMap) m.bumpMap = null;   // бамп-карты убраны: давали просадки, а на вид почти не влияли
       m.needsUpdate = true;
     }
   });
@@ -246,8 +271,8 @@ export function renderFrame(dt, now) {
     skyMat.uniforms.uTime.value = now / 1000;
   }
   updateSun();
-  if (TIER !== 'high') { shadowToggle = !shadowToggle; S.renderer.shadowMap.needsUpdate = shadowToggle; }
-  if (shadersOn && composer) composer.render(dt);
+  if (TIER !== 'high' || shadersOn) { shadowToggle = !shadowToggle; S.renderer.shadowMap.needsUpdate = shadowToggle; }
+  if (shadersOn && composer && useComposer) composer.render(dt);
   else S.renderer.render(S.scene, S.camera);
 }
 
@@ -255,4 +280,4 @@ export function resizeFx(w, h) {
   if (composer) composer.setSize(w, h);
 }
 
-export function resetAdapt() { adaptStart = performance.now(); }
+export function resetAdapt() { adaptStart = performance.now(); fxStart = performance.now(); }
