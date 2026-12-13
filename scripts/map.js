@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { S, colliders, rayMeshes } from './state.js';
 import { texRepeat, signTexture } from './textures.js';
 import { createCar } from './carModel.js';
+import { loadBBModel } from './bbmodel.js';
+import { CRATE_MODEL } from './config.js';
 
 /* Карта «Блок-Пост»: все постройки, стены, машины, деревья */
 
@@ -181,14 +183,14 @@ export function buildMap() {
 
   // ящики
   const CR = '#8a6a3f';
-  addBox(12, -26, 1.2, 1.2, 1.2, CR, { tex: 'wood' });
-  addBox(13.3, -26, 1.2, 1.2, 1.2, CR, { tex: 'wood' });
-  addBox(12.6, -26, 1.1, 1.2, 1.1, CR, { y: 1.2, tex: 'wood', collide: false });
-  addBox(-8, 22, 1.2, 1.2, 1.2, CR, { tex: 'wood' });
-  addBox(-9.3, 22.4, 1.2, 1.2, 1.2, CR, { tex: 'wood' });
-  addBox(-8.6, 22.1, 1.1, 1.2, 1.1, CR, { y: 1.2, tex: 'wood', collide: false });
-  addBox(36, 30, 1.4, 1.4, 1.4, CR, { tex: 'wood' });
-  addBox(-36, -25, 1.4, 1.4, 1.4, CR, { tex: 'wood' });
+  addCrate(12, -26, 1.2, 1.2, 1.2, {});
+  addCrate(13.3, -26, 1.2, 1.2, 1.2, {});
+  addCrate(12.6, -26, 1.1, 1.2, 1.1, { y: 1.2, collide: false });
+  addCrate(-8, 22, 1.2, 1.2, 1.2, {});
+  addCrate(-9.3, 22.4, 1.2, 1.2, 1.2, {});
+  addCrate(-8.6, 22.1, 1.1, 1.2, 1.1, { y: 1.2, collide: false });
+  addCrate(36, 30, 1.4, 1.4, 1.4, {});
+  addCrate(-36, -25, 1.4, 1.4, 1.4, {});
 
   // вышка
   const TX = 28, TZ = -28;
@@ -241,11 +243,43 @@ export function buildMap() {
   wall(34.4, 26, 0.8, 8);
   wall(-16, 16, 8, 0.8);
   // ящики внутри зданий
-  addBox(31, 5.5, 1.2, 1.2, 1.2, CR, { tex: 'wood' });
-  addBox(-30.5, -4, 1.2, 1.2, 1.2, CR, { tex: 'wood' });
-  addBox(-23, -10.5, 1.2, 1.2, 1.2, CR, { tex: 'wood' });
+  addCrate(31, 5.5, 1.2, 1.2, 1.2, {});
+  addCrate(-30.5, -4, 1.2, 1.2, 1.2, {});
+  addCrate(-23, -10.5, 1.2, 1.2, 1.2, {});
 
   // фонари и деревья
   for (const z of [-30, -20, 20, 30]) { addLightPole(-7.8, z); addLightPole(7.8, z); }
   for (const [x, z] of [[-40, -30], [-41, 0], [-40, 38], [40, 38], [41, 5], [40, -36], [-12, 41], [12, -41], [24, 41], [-24, -41]]) addTree(x, z);
+}
+
+
+/* ---- коробки: невидимый блок даёт коллизию/пули, а вид берётся из models/Box/ ---- */
+const crates = [];
+function addCrate(x, z, w, h, d, o = {}) {
+  const m = addBox(x, z, w, h, d, '#8a6a3f', { tex: 'wood', ...o });
+  crates.push(m);
+  return m;
+}
+
+export async function loadCrateModels() {
+  if (!crates.length) return;
+  try {
+    const proto = await loadBBModel(CRATE_MODEL, { pixelArt: true, glow: 0.25 });
+    const box = new THREE.Box3().setFromObject(proto);
+    const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    proto.position.set(-c.x, -box.min.y, -c.z);   // низ на земле, по центру
+    const wrap = new THREE.Group();
+    wrap.add(proto);
+    for (const m of crates) {
+      const p = m.geometry.parameters;
+      const g = wrap.clone();
+      g.scale.set(p.width / size.x, p.height / size.y, p.depth / size.z);
+      g.position.set(m.position.x, m.position.y - p.height / 2, m.position.z);
+      g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      S.scene.add(g);
+      m.visible = false; m.castShadow = false;   // старая деревянная коробка больше не рисуется
+    }
+  } catch (e) {
+    console.warn('Модель коробки не загружена, остаются деревянные блоки:', e);
+  }
 }

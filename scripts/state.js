@@ -7,6 +7,7 @@ export const S = {
   playing: false, paused: false, inited: false,
   settingsReturn: 'menu',
   kills: 0, deaths: 0,
+  roundLeft: 600,              // сколько секунд осталось до конца раунда
   resScale: 1,                 // 1 = родное разрешение экрана
   touchFire: false, touchCrouch: false,
 };

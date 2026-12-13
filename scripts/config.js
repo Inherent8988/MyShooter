@@ -21,6 +21,10 @@ export const BOT_SPAWNS = [
   [10, 30], [-10, 34], [-36, 10], [-38, -12], [-20, 5], [20, 2], [0, -25], [0, 25],
 ];
 
+export const ROUND_TIME = 600;   // длина раунда в секундах (10 минут)
+export const RESULTS_TIME = 12;  // сколько секунд висит табло итогов до выхода в меню
+export const CRATE_MODEL = 'models/Box/box.bbmodel';   // модель коробки (декор карты)
+
 export const SHOT_SOUND = 'pistol_shoot.mp3';
 export const RADIO_TRACKS = ['car_radio01.wav', 'car_radio02.wav', 'car_radio03.wav'];
 

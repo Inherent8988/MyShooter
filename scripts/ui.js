@@ -6,6 +6,7 @@ import { applyShaders, applyRes } from './shaders.js';
 import { clearKeys, lockPointer } from './input.js';
 import { leaveCar } from './cars.js';
 import { startGame } from './game.js';
+import { cancelResults } from './round.js';
 
 /* Меню, настройки, интро, пауза */
 
@@ -63,6 +64,7 @@ $('introTap').onclick = () => {
 video.play().catch(() => { $('introTap').classList.remove('hidden'); });
 
 export function toMenu() {
+  cancelResults();
   if (player.car) leaveCar(true);
   S.playing = false; S.paused = false;
   clearKeys();
@@ -82,6 +84,7 @@ $('locBlock').onclick = () => startGame();
 $('btnResume').onclick = lockPointer;
 $('pauseSettings').onclick = () => { S.settingsReturn = 'pause'; show('settings'); };
 $('pauseMenu').onclick = toMenu;
+$('resMenu').onclick = toMenu;
 
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === $('game');

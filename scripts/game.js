@@ -4,7 +4,7 @@ import { isTouch, TIER, BOT_COUNT, basePR } from './config.js';
 import { settings } from './settings.js';
 import { S, player, bots } from './state.js';
 import { show } from './screens.js';
-import { buildMap } from './map.js';
+import { buildMap, loadCrateModels } from './map.js';
 import { buildGun, shoot, updateGun } from './weapon.js';
 import { createBot, spawnBot, updateBot } from './bots.js';
 import { buildPlayerProxy, resetPlayer, updatePlayer } from './player.js';
@@ -15,6 +15,7 @@ import { reconcileRadio } from './radio.js';
 import { resetCars, updateCars } from './cars.js';
 import { createLights, initSky, applyShaders, adaptRes, resetAdapt, renderFrame, resizeFx } from './shaders.js';
 import { lockPointer, idleJoy } from './input.js';
+import { startRound, tickRound } from './round.js';
 
 /* Главный файл игры: создание сцены, старт, игровой цикл */
 
@@ -36,6 +37,7 @@ function init() {
 
   createLights();
   buildMap();
+  loadCrateModels();
   buildGun();
   for (let i = 0; i < BOT_COUNT; i++) bots.push(createBot());
   buildPlayerProxy();
@@ -59,6 +61,7 @@ export function startGame() {
   resetAdapt();
   if (isTouch) { $('touch').classList.remove('hidden'); idleJoy(); }
   S.kills = 0; S.deaths = 0; updateScore();
+  startRound();
   initAudioCtx();
   resetCars();
   bots.forEach((b) => spawnBot(b, true));
@@ -68,6 +71,8 @@ export function startGame() {
 }
 
 function update(dt) {
+  tickRound(dt);
+  if (!S.playing) return;
   if (S.touchFire) shoot();
   updateCars(dt);
   updatePlayer(dt);
