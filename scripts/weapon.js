@@ -79,7 +79,7 @@ async function loadWeaponModel() {
     S.weaponModel = model;
 
     // обойма — внутри модели пистолета (в её единицах)
-    loadBBModel(url(WEAPON.magazineModel), { pixelArt: WEAPON.pixelArt, glow: WEAPON.glow }).then((mag) => {
+    loadBBModel(url(WEAPON.magazineModel), { pixelArt: WEAPON.pixelArt, glow: 0.6 }).then((mag) => {
       new THREE.Box3().setFromObject(mag).getCenter(_c);
       mag.position.set(-_c.x, 0, -_c.z);            // центрируем по горизонтали
       magProto = new THREE.Group();
@@ -118,15 +118,15 @@ function setMagOffset(k) {
 function animateReload(t) {
   if (!magHolder) return;
   const ease = (x) => x * x * (3 - 2 * x);
-  if (t < 0.12) { magHolder.visible = true; setMagOffset(0); reloadStage = 0; }
-  else if (t < 0.3) { magHolder.visible = true; setMagOffset(0.45 * ease((t - 0.12) / 0.18)); }
-  else if (t < 0.5) {
-    if (reloadStage < 1) { dropMagazine(); reloadStage = 1; }
+  const sub = (a, b) => clamp((t - a) / (b - a), 0, 1);
+  if (t < 0.1) { magHolder.visible = true; setMagOffset(0); reloadStage = 0; }
+  else if (t < 0.4) { magHolder.visible = true; setMagOffset(ease(sub(0.1, 0.4))); }   // выезжает вниз
+  else if (t < 0.5) { magHolder.visible = true; setMagOffset(1); }                      // секунду «висит» в руке
+  else if (t < 0.6) {
+    if (reloadStage < 1) { dropMagazine(); reloadStage = 1; }                           // старая падает
     magHolder.visible = false;
-  } else if (t < 0.8) {
-    magHolder.visible = true;
-    setMagOffset(1 - ease((t - 0.5) / 0.3));
-  } else { magHolder.visible = true; setMagOffset(0); }
+  } else if (t < 0.9) { magHolder.visible = true; setMagOffset(1 - ease(sub(0.6, 0.9))); }   // новая заходит снизу
+  else { magHolder.visible = true; setMagOffset(0); }
 }
 
 function endReloadAnim() {
@@ -232,9 +232,9 @@ export function updateGun(dt) {
   const bob = player.moving && player.alive ? Math.sin(player.walkT * 1.2) * 0.012 : 0;
   const bobY = player.moving && player.alive ? Math.abs(Math.cos(player.walkT * 1.2)) * 0.01 : 0;
   const reloadDip = player.reloading > 0 ? Math.sin(Math.min(1, (1.4 - player.reloading) / 1.4) * Math.PI) : 0;
-  S.gun.position.set(hx + bob, hy + bobY - reloadDip * 0.02 + reloadDip * 0.1, hz + gunKick * 0.07);
-  S.gun.rotation.x = gunKick * 0.22 + reloadDip * 0.95;
-  S.gun.rotation.z = -reloadDip * 0.5;   // слегка заваливаем пистолет, чтобы было видно обойму
+  S.gun.position.set(hx + bob - reloadDip * 0.13, hy + bobY + reloadDip * 0.16, hz + gunKick * 0.07 + reloadDip * 0.08);
+  S.gun.rotation.x = gunKick * 0.22 + reloadDip * 0.8;
+  S.gun.rotation.z = -reloadDip * 0.45;   // слегка заваливаем пистолет, чтобы было видно обойму
   if (player.reloading > 0) animateReload(clamp((1.4 - player.reloading) / 1.4, 0, 1));
   else if (reloadStage || (magHolder && !magHolder.visible)) endReloadAnim();
   updateProjectiles(dt);

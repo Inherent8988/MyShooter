@@ -166,8 +166,8 @@ if (isTouch) {
   }
   holdBtn('tFire', () => { if (actionReady()) { radioAction(); return; } S.touchFire = true; shoot(); }, () => { S.touchFire = false; });
   holdBtn('tJump', () => { keys.Space = true; }, () => { keys.Space = false; });
-  holdBtn('tReload', () => startReload());
-  holdBtn('tCrouch', () => { S.touchCrouch = !S.touchCrouch; $('tCrouch').classList.toggle('active', S.touchCrouch); });
+  holdBtn('tReload', () => { if (!player.car) startReload(); });
+  holdBtn('tCrouch', () => { if (player.car) return; S.touchCrouch = !S.touchCrouch; $('tCrouch').classList.toggle('active', S.touchCrouch); });
   holdBtn('tPause', pauseTouch);
   holdBtn('tUse', () => toggleCar());
   holdBtn('tAct', () => radioAction());
