@@ -70,8 +70,8 @@ export function startGame() {
   lockPointer();
 }
 
-function update(dt) {
-  tickRound(dt);
+function update(dt, realDt) {
+  tickRound(realDt);   // таймер раунда идёт по реальному времени, даже если игра тормозит
   if (!S.playing) return;
   if (S.touchFire) shoot();
   updateCars(dt);
@@ -99,7 +99,8 @@ function countFps(now) {
 let pauseAcc = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const rawDt = (now - last) / 1000;
+  const dt = Math.min(0.05, rawDt);
   last = now;
   countFps(now);
   reconcileRadio();
@@ -108,7 +109,7 @@ function loop(now) {
   if (!S.playing) return;
   if (S.paused) { pauseAcc += dt; if (pauseAcc < 0.25) return; pauseAcc = 0; }
   const portrait = isTouch && window.innerHeight > window.innerWidth;
-  if (!S.paused && !portrait) update(dt);
+  if (!S.paused && !portrait) update(dt, Math.min(1, rawDt));
   renderFrame(dt, now);
 }
 requestAnimationFrame(loop);
