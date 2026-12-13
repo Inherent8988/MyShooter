@@ -1,6 +1,6 @@
-import { clamp } from './utils.js?v=7';
-import { SHOT_SOUND } from './config.js?v=7';
-import { settings } from './settings.js?v=7';
+import { clamp } from './utils.js?v=8';
+import { SHOT_SOUND } from './config.js?v=8';
+import { settings } from './settings.js?v=8';
 
 /* Выстрелы идут через Web Audio (отдельно от радио), поэтому не прерывают музыку */
 let actx = null, shotBuf = null;

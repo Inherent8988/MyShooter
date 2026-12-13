@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { S, rayMeshes, cars } from './state.js?v=7';
+import { S, rayMeshes, cars } from './state.js?v=8';
+import { loadBBModel } from './bbmodel.js?v=8';
+import { CAR_WHEEL_MODEL, CAR_STEER_MODEL, CAR_WHEEL_RADIUS, CAR_STEER_SIZE } from './config.js?v=8';
 
 /* Модель машины (перед = -Z, справа = +X), собирается из простых блоков */
 
@@ -121,4 +123,50 @@ export function createCar(x, z, yaw, color, tall) {
   };
   cars.push(car);
   return car;
+}
+
+/* ---- колёса и руль из models/Car/: заменяют простые блоки на всех машинах ---- */
+const shadowOn = (o) => o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+
+export async function loadCarModels() {
+  if (!cars.length) return;
+  // колесо
+  try {
+    const w = await loadBBModel(CAR_WHEEL_MODEL, { pixelArt: true, glow: 0.3 });
+    const box = new THREE.Box3().setFromObject(w);
+    const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    w.position.set(-c.x, -c.y, -c.z);                       // центр колеса — на оси вращения
+    const k = (CAR_WHEEL_RADIUS * 2) / Math.max(size.y, size.z);
+    const proto = new THREE.Group();
+    proto.add(w);
+    proto.scale.setScalar(k);
+    shadowOn(proto);
+    for (const car of cars) {
+      for (const wh of car.wheels) {
+        while (wh.spin.children.length) wh.spin.remove(wh.spin.children[0]);
+        const m = proto.clone();
+        const side = wh.holder.position.x < 0 ? -1 : 1;
+        if (side < 0) m.rotation.y = Math.PI;               // левая сторона: лицевая сторона наружу
+        wh.spin.add(m);
+      }
+    }
+  } catch (e) { console.warn('Модель колеса не загружена, остаются простые колёса:', e); }
+
+  // руль
+  try {
+    const s = await loadBBModel(CAR_STEER_MODEL, { pixelArt: true, glow: 0.3 });
+    const box = new THREE.Box3().setFromObject(s);
+    const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    s.position.set(-c.x, -c.y, -c.z);
+    const proto = new THREE.Group();
+    proto.add(s);
+    proto.scale.setScalar(CAR_STEER_SIZE / Math.max(size.x, size.y));
+    shadowOn(proto);
+    for (const car of cars) {
+      const wm = car.wheelMesh;
+      while (wm.children.length) wm.remove(wm.children[0]);
+      wm.geometry = new THREE.BufferGeometry();             // старый бублик убираем
+      wm.add(proto.clone());
+    }
+  } catch (e) { console.warn('Модель руля не загружена, остаётся простой руль:', e); }
 }

@@ -1,10 +1,10 @@
-import { $ } from './utils.js?v=7';
-import { ROUND_TIME, RESULTS_TIME } from './config.js?v=7';
-import { S, player } from './state.js?v=7';
-import { show } from './screens.js?v=7';
-import { clearKeys } from './input.js?v=7';
-import { leaveCar } from './cars.js?v=7';
-import { toMenu } from './ui.js?v=7';
+import { $ } from './utils.js?v=8';
+import { ROUND_TIME, RESULTS_TIME } from './config.js?v=8';
+import { S, player } from './state.js?v=8';
+import { show } from './screens.js?v=8';
+import { clearKeys } from './input.js?v=8';
+import { leaveCar } from './cars.js?v=8';
+import { toMenu } from './ui.js?v=8';
 
 /* Раунд: 10 минут, потом табло итогов и выход в меню */
 let shownSec = -1, resTimer = 0;

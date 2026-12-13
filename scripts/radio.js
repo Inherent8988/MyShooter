@@ -1,8 +1,8 @@
-import { clamp } from './utils.js?v=7';
-import { RADIO_TRACKS } from './config.js?v=7';
-import { settings } from './settings.js?v=7';
-import { S, player } from './state.js?v=7';
-import { muteEngine } from './audio.js?v=7';
+import { clamp } from './utils.js?v=8';
+import { RADIO_TRACKS } from './config.js?v=8';
+import { settings } from './settings.js?v=8';
+import { S, player } from './state.js?v=8';
+import { muteEngine } from './audio.js?v=8';
 
 export const radio = { audio: new Audio(), idx: 0, on: false, failed: false, retryAt: 0 };
 radio.audio.preload = 'none';

@@ -1,10 +1,10 @@
-import { $, clamp } from './utils.js?v=7';
-import { isTouch } from './config.js?v=7';
-import { settings } from './settings.js?v=7';
-import { S, player, keys, joy, carLook } from './state.js?v=7';
-import { show } from './screens.js?v=7';
-import { shoot, startReload } from './weapon.js?v=7';
-import { toggleCar, radioAction, actionReady } from './cars.js?v=7';
+import { $, clamp } from './utils.js?v=8';
+import { isTouch } from './config.js?v=8';
+import { settings } from './settings.js?v=8';
+import { S, player, keys, joy, carLook } from './state.js?v=8';
+import { show } from './screens.js?v=8';
+import { shoot, startReload } from './weapon.js?v=8';
+import { toggleCar, radioAction, actionReady } from './cars.js?v=8';
 
 /* Управление: мышь, клавиатура, сенсорный экран */
 

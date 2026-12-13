@@ -1,12 +1,12 @@
-import { $ } from './utils.js?v=7';
-import { settings, saveSettings } from './settings.js?v=7';
-import { S, player } from './state.js?v=7';
-import { show } from './screens.js?v=7';
-import { applyShaders, applyRes } from './shaders.js?v=7';
-import { clearKeys, lockPointer } from './input.js?v=7';
-import { leaveCar } from './cars.js?v=7';
-import { startGame } from './game.js?v=7';
-import { cancelResults } from './round.js?v=7';
+import { $ } from './utils.js?v=8';
+import { settings, saveSettings } from './settings.js?v=8';
+import { S, player } from './state.js?v=8';
+import { show } from './screens.js?v=8';
+import { applyShaders, applyRes } from './shaders.js?v=8';
+import { clearKeys, lockPointer } from './input.js?v=8';
+import { leaveCar } from './cars.js?v=8';
+import { startGame } from './game.js?v=8';
+import { cancelResults } from './round.js?v=8';
 
 /* Меню, настройки, интро, пауза */
 

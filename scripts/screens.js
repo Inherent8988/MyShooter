@@ -1,4 +1,4 @@
-import { $ } from './utils.js?v=7';
+import { $ } from './utils.js?v=8';
 
 const SCREENS = ['intro', 'menu', 'settings', 'locations', 'pause', 'results'];
 // show('menu') — показать экран, show(null) — скрыть все

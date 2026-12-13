@@ -28,6 +28,11 @@ export const CRATE_MODEL = 'models/Box/box.bbmodel';   // модель коро�
 export const CAR_DAMAGE = 0.2;   // во сколько раз урон в машине меньше обычного (0.2 = в 5 раз)
 export const ANIMATED_SKY = false; // живые облака (красиво, но заметно грузит видеокарту)
 
+export const CAR_WHEEL_MODEL = 'models/Car/wheel.bbmodel';            // колесо машины
+export const CAR_STEER_MODEL = 'models/Car/steering_wheel.bbmodel';    // руль машины
+export const CAR_WHEEL_RADIUS = 0.38;   // радиус колеса, м
+export const CAR_STEER_SIZE = 0.30;     // диаметр руля, м
+
 export const SHOT_SOUND = 'pistol_shoot.mp3';
 export const RADIO_TRACKS = ['car_radio01.wav', 'car_radio02.wav', 'car_radio03.wav'];
 

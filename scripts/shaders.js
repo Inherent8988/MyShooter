@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { isTouch, TIER, SUN_DIR, basePR, ANIMATED_SKY } from './config.js?v=7';
-import { settings } from './settings.js?v=7';
-import { S } from './state.js?v=7';
+import { isTouch, TIER, SUN_DIR, basePR, ANIMATED_SKY } from './config.js?v=8';
+import { settings } from './settings.js?v=8';
+import { S } from './state.js?v=8';
 
 /* ---------------------------------------------------------------------
    INHERENT SHADERS — небо, мягкие тени, отражения, bloom, цветокоррекция

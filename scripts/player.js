@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { $, clamp } from './utils.js?v=7';
-import { MAG, PLAYER_SPAWNS, CAR_DAMAGE } from './config.js?v=7';
-import { S, player, keys, joy, bots } from './state.js?v=7';
-import { moveWithCollision } from './physics.js?v=7';
-import { updateHud, updateScore } from './hud.js?v=7';
-import { leaveCar, carPlayer, carCamera, updateFovBoost, updatePrompts } from './cars.js?v=7';
+import { $, clamp } from './utils.js?v=8';
+import { MAG, PLAYER_SPAWNS, CAR_DAMAGE } from './config.js?v=8';
+import { S, player, keys, joy, bots } from './state.js?v=8';
+import { moveWithCollision } from './physics.js?v=8';
+import { updateHud, updateScore } from './hud.js?v=8';
+import { leaveCar, carPlayer, carCamera, updateFovBoost, updatePrompts } from './cars.js?v=8';
 
 /* Игрок: спавн, урон, движение, камера */
 

@@ -1,21 +1,22 @@
 import * as THREE from 'three';
-import { $ } from './utils.js?v=7';
-import { isTouch, TIER, BOT_COUNT, basePR } from './config.js?v=7';
-import { settings } from './settings.js?v=7';
-import { S, player, bots } from './state.js?v=7';
-import { show } from './screens.js?v=7';
-import { buildMap, loadCrateModels } from './map.js?v=7';
-import { buildGun, shoot, updateGun } from './weapon.js?v=7';
-import { createBot, spawnBot, updateBot } from './bots.js?v=7';
-import { buildPlayerProxy, resetPlayer, updatePlayer } from './player.js?v=7';
-import { updateEffects } from './effects.js?v=7';
-import { updateScore } from './hud.js?v=7';
-import { initAudioCtx } from './audio.js?v=7';
-import { reconcileRadio } from './radio.js?v=7';
-import { resetCars, updateCars } from './cars.js?v=7';
-import { createLights, initSky, applyShaders, adaptRes, resetAdapt, renderFrame, resizeFx } from './shaders.js?v=7';
-import { lockPointer, idleJoy } from './input.js?v=7';
-import { startRound, tickRound } from './round.js?v=7';
+import { $ } from './utils.js?v=8';
+import { isTouch, TIER, BOT_COUNT, basePR } from './config.js?v=8';
+import { settings } from './settings.js?v=8';
+import { S, player, bots } from './state.js?v=8';
+import { show } from './screens.js?v=8';
+import { buildMap, loadCrateModels } from './map.js?v=8';
+import { loadCarModels } from './carModel.js?v=8';
+import { buildGun, shoot, updateGun } from './weapon.js?v=8';
+import { createBot, spawnBot, updateBot } from './bots.js?v=8';
+import { buildPlayerProxy, resetPlayer, updatePlayer } from './player.js?v=8';
+import { updateEffects } from './effects.js?v=8';
+import { updateScore } from './hud.js?v=8';
+import { initAudioCtx } from './audio.js?v=8';
+import { reconcileRadio } from './radio.js?v=8';
+import { resetCars, updateCars } from './cars.js?v=8';
+import { createLights, initSky, applyShaders, adaptRes, resetAdapt, renderFrame, resizeFx } from './shaders.js?v=8';
+import { lockPointer, idleJoy } from './input.js?v=8';
+import { startRound, tickRound } from './round.js?v=8';
 
 /* Главный файл игры: создание сцены, старт, игровой цикл */
 
@@ -38,6 +39,7 @@ function init() {
   createLights();
   buildMap();
   loadCrateModels();
+  loadCarModels();
   buildGun();
   for (let i = 0; i < BOT_COUNT; i++) bots.push(createBot());
   buildPlayerProxy();

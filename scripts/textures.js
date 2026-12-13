@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { rand } from './utils.js?v=7';
+import { rand } from './utils.js?v=8';
 
 // Процедурные текстуры карты (рисуются на canvas, файлов не нужно)
 const baseTex = {};

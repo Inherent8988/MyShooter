@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { $, clamp } from './utils.js?v=7';
-import { settings } from './settings.js?v=7';
-import { S, player, keys, joy, cars, bots, carLook } from './state.js?v=7';
-import { collides, carDist } from './physics.js?v=7';
-import { radio, reconcileRadio } from './radio.js?v=7';
-import { startEngine, updateEngine, stopEngine } from './audio.js?v=7';
-import { showMsg, updateHud } from './hud.js?v=7';
-import { killBot } from './bots.js?v=7';
+import { $, clamp } from './utils.js?v=8';
+import { settings } from './settings.js?v=8';
+import { S, player, keys, joy, cars, bots, carLook } from './state.js?v=8';
+import { collides, carDist } from './physics.js?v=8';
+import { radio, reconcileRadio } from './radio.js?v=8';
+import { startEngine, updateEngine, stopEngine } from './audio.js?v=8';
+import { showMsg, updateHud } from './hud.js?v=8';
+import { killBot } from './bots.js?v=8';
 
 /* Машины: езда, наезд на врагов, вход/выход, радио (E — сесть/выйти, F — «Действие») */
 

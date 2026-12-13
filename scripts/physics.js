@@ -1,5 +1,5 @@
-import { clamp } from './utils.js?v=7';
-import { colliders, cars } from './state.js?v=7';
+import { clamp } from './utils.js?v=8';
+import { colliders, cars } from './state.js?v=8';
 
 // Расстояние от точки до прямоугольника машины (перед = -Z)
 export function carDist(c, x, z) {
