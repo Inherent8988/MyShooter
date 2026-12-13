@@ -1,21 +1,21 @@
 import * as THREE from 'three';
-import { $ } from './utils.js';
-import { isTouch, TIER, BOT_COUNT, basePR } from './config.js';
-import { settings } from './settings.js';
-import { S, player, bots } from './state.js';
-import { show } from './screens.js';
-import { buildMap, loadCrateModels } from './map.js';
-import { buildGun, shoot, updateGun } from './weapon.js';
-import { createBot, spawnBot, updateBot } from './bots.js';
-import { buildPlayerProxy, resetPlayer, updatePlayer } from './player.js';
-import { updateEffects } from './effects.js';
-import { updateScore } from './hud.js';
-import { initAudioCtx } from './audio.js';
-import { reconcileRadio } from './radio.js';
-import { resetCars, updateCars } from './cars.js';
-import { createLights, initSky, applyShaders, adaptRes, resetAdapt, renderFrame, resizeFx } from './shaders.js';
-import { lockPointer, idleJoy } from './input.js';
-import { startRound, tickRound } from './round.js';
+import { $ } from './utils.js?v=6';
+import { isTouch, TIER, BOT_COUNT, basePR } from './config.js?v=6';
+import { settings } from './settings.js?v=6';
+import { S, player, bots } from './state.js?v=6';
+import { show } from './screens.js?v=6';
+import { buildMap, loadCrateModels } from './map.js?v=6';
+import { buildGun, shoot, updateGun } from './weapon.js?v=6';
+import { createBot, spawnBot, updateBot } from './bots.js?v=6';
+import { buildPlayerProxy, resetPlayer, updatePlayer } from './player.js?v=6';
+import { updateEffects } from './effects.js?v=6';
+import { updateScore } from './hud.js?v=6';
+import { initAudioCtx } from './audio.js?v=6';
+import { reconcileRadio } from './radio.js?v=6';
+import { resetCars, updateCars } from './cars.js?v=6';
+import { createLights, initSky, applyShaders, adaptRes, resetAdapt, renderFrame, resizeFx } from './shaders.js?v=6';
+import { lockPointer, idleJoy } from './input.js?v=6';
+import { startRound, tickRound } from './round.js?v=6';
 
 /* Главный файл игры: создание сцены, старт, игровой цикл */
 

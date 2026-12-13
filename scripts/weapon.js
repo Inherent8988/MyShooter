@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { rand } from './utils.js';
-import { MAG, WEAPON } from './config.js';
-import { S, player, rayMeshes, bots } from './state.js';
-import { clamp } from './utils.js';
-import { playShot } from './audio.js';
-import { addTracer, addSpark, addDecal } from './effects.js';
-import { updateHud } from './hud.js';
-import { hitBot } from './bots.js';
-import { loadBBModel } from './bbmodel.js';
+import { rand } from './utils.js?v=6';
+import { MAG, WEAPON } from './config.js?v=6';
+import { S, player, rayMeshes, bots } from './state.js?v=6';
+import { clamp } from './utils.js?v=6';
+import { playShot } from './audio.js?v=6';
+import { addTracer, addSpark, addDecal } from './effects.js?v=6';
+import { updateHud } from './hud.js?v=6';
+import { hitBot } from './bots.js?v=6';
+import { loadBBModel } from './bbmodel.js?v=6';
 
 let gunKick = 0, flashT = 0;
 let procGun = null;

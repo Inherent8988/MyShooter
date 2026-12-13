@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { S, effects, decals } from './state.js';
+import { S, effects, decals } from './state.js?v=6';
 
 export function addEffect(obj, life) { S.scene.add(obj); effects.push({ obj, life }); }
 

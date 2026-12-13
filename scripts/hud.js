@@ -1,6 +1,6 @@
-import { $, clamp } from './utils.js';
-import { MAG } from './config.js';
-import { S, player } from './state.js';
+import { $, clamp } from './utils.js?v=6';
+import { MAG } from './config.js?v=6';
+import { S, player } from './state.js?v=6';
 
 export function updateScore() {
   $('kills').textContent = S.kills;

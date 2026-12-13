@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { rand, clamp, turnTo } from './utils.js';
-import { BOT_SCALE, BOT_SPAWNS } from './config.js';
-import { S, player, rayMeshes } from './state.js';
-import { collides, moveWithCollision } from './physics.js';
-import { addTracer } from './effects.js';
-import { playShot } from './audio.js';
-import { updateScore, showMsg, flashCross } from './hud.js';
-import { damagePlayer } from './player.js';
+import { rand, clamp, turnTo } from './utils.js?v=6';
+import { BOT_SCALE, BOT_SPAWNS } from './config.js?v=6';
+import { S, player, rayMeshes } from './state.js?v=6';
+import { collides, moveWithCollision } from './physics.js?v=6';
+import { addTracer } from './effects.js?v=6';
+import { playShot } from './audio.js?v=6';
+import { updateScore, showMsg, flashCross } from './hud.js?v=6';
+import { damagePlayer } from './player.js?v=6';
 
 /* Враги: создание, ИИ, попадания */
 
