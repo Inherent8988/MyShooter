@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#000000">
+  <title>Vortex Shooter</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+
+  <div id="fps">FPS: --</div>
+
+  <!-- Игровой холст -->
+  <canvas id="game" class="hidden"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="score">Ты убил: <b id="kills">0</b> &nbsp;|&nbsp; Тебя убили: <b id="deaths">0</b></div>
+    <div id="cross"></div>
+    <div id="msg"></div>
+    <div id="hp"><div id="hpfill"></div><span id="hptext">100</span></div>
+    <div id="ammo">20 / 20</div>
+    <div id="speed">0 км/ч</div>
+    <div id="hintUse" class="hint2 hidden"></div>
+    <div id="hintAct" class="hint2 hidden">Действие [F]</div>
+    <div id="dmg"></div>
+    <div id="dead" class="hidden">Тебя убили<br><small>Возрождение…</small></div>
+  </div>
+
+  <!-- Сенсорное управление (телефон) -->
+  <div id="touch" class="hidden">
+    <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
+    <div id="lookZone"></div>
+    <button class="tbtn" id="tPause">❚❚</button>
+    <button class="tbtn" id="tJump">Прыжок</button>
+    <button class="tbtn" id="tReload">R</button>
+    <button class="tbtn" id="tCrouch">Сесть</button>
+    <button class="tbtn" id="tFire">Огонь</button>
+    <button class="tbtn hidden" id="tUse"></button>
+    <button class="tbtn hidden" id="tAct">Действие</button>
+  </div>
+  <div id="rotate">Поверни телефон<br>горизонтально ↻</div>
+
+  <!-- Интро -->
+  <div id="intro" class="screen black">
+    <video id="introVideo" src="intro.mp4" playsinline preload="auto"></video>
+    <button id="introTap" class="btn hidden">▶ Нажми, чтобы начать</button>
+    <button id="skipIntro" class="skip">Пропустить ▸</button>
+  </div>
+
+  <!-- Главное меню -->
+  <div id="menu" class="screen bg hidden">
+    <h1 class="title">Vortex Shooter</h1>
+    <div class="menu-buttons">
+      <button class="btn" id="btnPlay">Play</button>
+      <button class="btn" id="btnSettings">Settings</button>
+    </div>
+  </div>
+
+  <!-- Настройки -->
+  <div id="settings" class="screen bg hidden">
+    <h1 class="title small">Настройки</h1>
+    <div class="panel">
+      <label>Чувствительность <span id="sensVal"></span></label>
+      <input type="range" id="sensRange" min="0.2" max="3" step="0.05">
+      <label>Громкость <span id="volVal"></span></label>
+      <input type="range" id="volRange" min="0" max="1" step="0.01">
+      <label>FOV <span id="fovVal"></span></label>
+      <input type="range" id="fovRange" min="60" max="110" step="1">
+      <label class="row">Inherent Shaders <input type="checkbox" id="shadersChk" class="switch"></label>
+      <p class="hint">Красивая графика: небо и облака, мягкие тени, отражения, свечение и насыщенные цвета. Нагружает видеокарту. На телефонах включается облегчённая версия.</p>
+      <label class="row">Авто-снижение разрешения <input type="checkbox" id="autoResChk" class="switch"></label>
+      <p class="hint">Повышает FPS на слабых телефонах, но картинка становится менее чёткой. По умолчанию выключено.</p>
+    </div>
+    <button class="btn back" id="settingsBack">← Назад</button>
+  </div>
+
+  <!-- Выбор локации -->
+  <div id="locations" class="screen bg hidden">
+    <h1 class="title small">Выбор локации</h1>
+    <div class="cards">
+      <div class="card" id="locBlock">
+        <div class="card-art"></div>
+        <div class="card-name">Блок-Пост</div>
+      </div>
+      <div class="card locked">
+        <div class="card-art locked-art">?</div>
+        <div class="card-name">Скоро…</div>
+      </div>
+    </div>
+    <button class="btn back" id="locBack">← Назад</button>
+  </div>
+
+  <!-- Пауза -->
+  <div id="pause" class="screen dim hidden">
+    <h1 class="title small">Пауза</h1>
+    <div class="menu-buttons">
+      <button class="btn" id="btnResume">Продолжить</button>
+      <button class="btn" id="pauseSettings">Настройки</button>
+      <button class="btn" id="pauseMenu">В меню</button>
+    </div>
+  </div>
+
+  <script type="module" src="scripts/main.js"></script>
+</body>
+</html>
