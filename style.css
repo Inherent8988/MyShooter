@@ -251,7 +251,6 @@ body.touch #hp { top: 36px; }
 #speed { display: none; position: absolute; right: 28px; bottom: 22px; font-size: 38px; font-weight: 800; text-shadow: 0 2px 6px #000; }
 body.incar #speed { display: block; }
 body.incar #ammo { display: none; }
-body.incar #tFire, body.incar #tCrouch, body.incar #tReload { display: none; }
 
 .hint2 {
   position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%);
@@ -261,6 +260,7 @@ body.incar #tFire, body.incar #tCrouch, body.incar #tReload { display: none; }
 #hintAct { bottom: auto; top: 52%; left: calc(50% + 60px); transform: none; background: rgba(255,200,40,.92); color: #111; }
 body.touch .hint2 { display: none !important; }
 
+#tAct { display: none !important; }
 #tUse, #tAct { border-radius: 26px; height: 52px; font-size: 17px; }
 #tUse { left: calc(50% - 60px); bottom: 90px; width: 120px; }
 #tAct { left: calc(50% + 50px); top: calc(50% - 10px); width: 120px; background: rgba(255,200,40,.85); color: #111; border-color: #fff; }
