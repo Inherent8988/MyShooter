@@ -264,3 +264,15 @@ body.touch .hint2 { display: none !important; }
 #tUse, #tAct { border-radius: 26px; height: 52px; font-size: 17px; }
 #tUse { left: calc(50% - 60px); bottom: 90px; width: 120px; }
 #tAct { left: calc(50% + 50px); top: calc(50% - 10px); width: 120px; background: rgba(255,200,40,.85); color: #111; border-color: #fff; }
+
+/* Итоги раунда */
+.resbox { min-width: 320px; }
+.res-row { display: flex; align-items: center; gap: 14px; font-size: 22px; padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.15); }
+.res-row:last-child { border-bottom: 0; }
+.res-row .place { opacity: .7; min-width: 90px; font-size: 18px; }
+.res-row .who { flex: 1; font-weight: 700; }
+.res-row b { color: #ffd34d; }
+.res-row.first .who { color: #ffd34d; font-size: 26px; }
+#resTimer { margin-top: 14px; opacity: .75; font-size: 15px; }
+#timer { color: #fff; }
+#timer.low { color: #ff6a5a; }

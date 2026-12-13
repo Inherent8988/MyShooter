@@ -24,7 +24,7 @@
 
   <!-- HUD -->
   <div id="hud" class="hidden">
-    <div id="score">Ты убил: <b id="kills">0</b> &nbsp;|&nbsp; Тебя убили: <b id="deaths">0</b></div>
+    <div id="score"><span id="timer">10:00</span> &nbsp;|&nbsp; Ты убил: <b id="kills">0</b> &nbsp;|&nbsp; Тебя убили: <b id="deaths">0</b></div>
     <div id="cross"></div>
     <div id="msg"></div>
     <div id="hp"><div id="hpfill"></div><span id="hptext">100</span></div>
@@ -108,6 +108,17 @@
       <button class="btn" id="pauseSettings">Настройки</button>
       <button class="btn" id="pauseMenu">В меню</button>
     </div>
+  </div>
+
+  <!-- Итоги раунда -->
+  <div id="results" class="screen dim hidden">
+    <h1 class="title small">Раунд окончен</h1>
+    <div class="panel resbox">
+      <div class="res-row first"><span class="place" id="resPlace1">1 место</span><span class="who" id="resWho1"></span><b id="resScore1"></b></div>
+      <div class="res-row"><span class="place" id="resPlace2">2 место</span><span class="who" id="resWho2"></span><b id="resScore2"></b></div>
+    </div>
+    <button class="btn" id="resMenu">В меню</button>
+    <p class="hint" id="resTimer"></p>
   </div>
 
   <script type="module" src="scripts/main.js"></script>
