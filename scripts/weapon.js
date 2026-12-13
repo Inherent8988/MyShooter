@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { rand } from './utils.js';
 import { MAG, WEAPON } from './config.js';
 import { S, player, rayMeshes, bots } from './state.js';
+import { clamp } from './utils.js';
 import { playShot } from './audio.js';
 import { addTracer, addSpark, addDecal } from './effects.js';
 import { updateHud } from './hud.js';
@@ -9,7 +10,12 @@ import { hitBot } from './bots.js';
 import { loadBBModel } from './bbmodel.js';
 
 let gunKick = 0, flashT = 0;
-let procGun = null;                              // запасной пистолет из блоков (если модель не загрузилась)
+let procGun = null;
+let bulletProto = null;                          // пуля (из BULLET.bbmodel)
+let magHolder = null, magProto = null;           // обойма в пистолете и образец для падающей
+const bullets = [];                              // летящие пули
+const dropped = [];                              // упавшие обоймы
+let reloadStage = 0;                              // запасной пистолет из блоков (если модель не загрузилась)
 const muzzleLocal = new THREE.Vector3(0, 0.04, -0.34);   // дуло в координатах «руки»
 
 export function buildGun() {
@@ -56,10 +62,11 @@ function placeMuzzle(y, z) {
   S.flashLight.position.set(0, y + 0.01, z - 0.06);
 }
 
-// Подгружает models/Pistol.bbmodel и ставит его в руку вместо запасного пистолета
+// Подгружает модели из models/Pistol/ и ставит пистолет в руку вместо запасного
 async function loadWeaponModel() {
+  const url = (f) => WEAPON.dir + f;
   try {
-    const model = await loadBBModel(WEAPON.model, { pixelArt: WEAPON.pixelArt, glow: WEAPON.glow });
+    const model = await loadBBModel(url(WEAPON.model), { pixelArt: WEAPON.pixelArt, glow: WEAPON.glow });
     model.scale.setScalar(WEAPON.scale);
     model.position.set(...WEAPON.offset);
     model.rotation.set(...WEAPON.rotation.map((d) => d * Math.PI / 180));
@@ -70,8 +77,103 @@ async function loadWeaponModel() {
     placeMuzzle(m.y, m.z);
     muzzleLocal.x = m.x;
     S.weaponModel = model;
+
+    // обойма — внутри модели пистолета (в её единицах)
+    loadBBModel(url(WEAPON.magazineModel), { pixelArt: WEAPON.pixelArt, glow: WEAPON.glow }).then((mag) => {
+      new THREE.Box3().setFromObject(mag).getCenter(_c);
+      mag.position.set(-_c.x, 0, -_c.z);            // центрируем по горизонтали
+      magProto = new THREE.Group();
+      magProto.rotation.y = WEAPON.magazine.rotY * Math.PI / 180;
+      magProto.add(mag);
+      magHolder = new THREE.Group();
+      magHolder.add(magProto.clone());
+      model.add(magHolder);
+      setMagOffset(0);
+    }).catch((e) => console.warn('Обойма не загружена:', e));
   } catch (e) {
     console.warn('Модель оружия не загружена, используется запасная:', e);
+  }
+  loadBBModel(url(WEAPON.bulletModel), { pixelArt: WEAPON.pixelArt, glow: 0.6 }).then((b) => {
+    // центрируем и поворачиваем так, чтобы длина пули шла по +Z (туда смотрит lookAt)
+    new THREE.Box3().setFromObject(b).getCenter(_c);
+    b.position.set(-_c.x, -_c.y, -_c.z);
+    const pivot = new THREE.Group();
+    pivot.rotation.y = -Math.PI / 2;
+    pivot.scale.setScalar(WEAPON.bulletScale);
+    pivot.add(b);
+    bulletProto = new THREE.Group();
+    bulletProto.add(pivot);
+  }).catch((e) => console.warn('Пуля не загружена:', e));
+}
+
+const _c = new THREE.Vector3();
+
+// t: 0 — обойма на месте, 1 — полностью выдвинута (вниз)
+function setMagOffset(k) {
+  const p = WEAPON.magazine.pos, o = WEAPON.magazine.out;
+  magHolder.position.set(p[0] + o[0] * k, p[1] + o[1] * k, p[2] + o[2] * k);
+}
+
+/* Анимация перезарядки: старая обойма выскальзывает и падает, новая заходит снизу */
+function animateReload(t) {
+  if (!magHolder) return;
+  const ease = (x) => x * x * (3 - 2 * x);
+  if (t < 0.12) { magHolder.visible = true; setMagOffset(0); reloadStage = 0; }
+  else if (t < 0.3) { magHolder.visible = true; setMagOffset(0.45 * ease((t - 0.12) / 0.18)); }
+  else if (t < 0.5) {
+    if (reloadStage < 1) { dropMagazine(); reloadStage = 1; }
+    magHolder.visible = false;
+  } else if (t < 0.8) {
+    magHolder.visible = true;
+    setMagOffset(1 - ease((t - 0.5) / 0.3));
+  } else { magHolder.visible = true; setMagOffset(0); }
+}
+
+function endReloadAnim() {
+  reloadStage = 0;
+  if (magHolder) { magHolder.visible = true; setMagOffset(0); }
+}
+
+const _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+function dropMagazine() {
+  S.scene.updateMatrixWorld(true);
+  const o = magHolder.children[0].clone();
+  const src = magHolder.children[0];
+  src.updateWorldMatrix(true, false);
+  src.matrixWorld.decompose(o.position, _q, _s);
+  o.quaternion.copy(_q); o.scale.copy(_s);
+  S.scene.add(o);
+  dropped.push({ obj: o, v: new THREE.Vector3(rand(-0.4, 0.4), -0.6, rand(-0.2, 0.2)), spin: new THREE.Vector3(rand(-6, 6), rand(-3, 3), rand(-6, 6)), life: 2.2, rest: false });
+}
+
+function spawnBullet(from, to) {
+  if (!bulletProto) return;
+  const o = bulletProto.clone();
+  o.position.copy(from);
+  o.lookAt(to);
+  S.scene.add(o);
+  const dist = from.distanceTo(to);
+  bullets.push({ obj: o, dir: to.clone().sub(from).normalize(), left: dist });
+}
+
+function updateProjectiles(dt) {
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    const step = Math.min(b.left, WEAPON.bulletSpeed * dt);
+    b.obj.position.addScaledVector(b.dir, step);
+    b.left -= step;
+    if (b.left <= 0) { S.scene.remove(b.obj); bullets.splice(i, 1); }
+  }
+  for (let i = dropped.length - 1; i >= 0; i--) {
+    const d = dropped[i];
+    d.life -= dt;
+    if (!d.rest) {
+      d.v.y -= 9.8 * dt;
+      d.obj.position.addScaledVector(d.v, dt);
+      d.obj.rotation.x += d.spin.x * dt; d.obj.rotation.y += d.spin.y * dt; d.obj.rotation.z += d.spin.z * dt;
+      if (d.obj.position.y < 0.04) { d.obj.position.y = 0.04; d.rest = true; }
+    }
+    if (d.life <= 0) { S.scene.remove(d.obj); dropped.splice(i, 1); }
   }
 }
 
@@ -107,6 +209,7 @@ export function shoot() {
   S.gun.localToWorld(_muzzle);
   const end = hit ? hit.point.clone() : raycaster.ray.at(120, new THREE.Vector3());
   addTracer(_muzzle.clone(), end, 0xffe08a);
+  spawnBullet(_muzzle, end);
 
   if (hit) {
     const bot = hit.object.userData.bot;
@@ -129,8 +232,12 @@ export function updateGun(dt) {
   const bob = player.moving && player.alive ? Math.sin(player.walkT * 1.2) * 0.012 : 0;
   const bobY = player.moving && player.alive ? Math.abs(Math.cos(player.walkT * 1.2)) * 0.01 : 0;
   const reloadDip = player.reloading > 0 ? Math.sin(Math.min(1, (1.4 - player.reloading) / 1.4) * Math.PI) : 0;
-  S.gun.position.set(hx + bob, hy + bobY - reloadDip * 0.18, hz + gunKick * 0.07);
-  S.gun.rotation.x = gunKick * 0.22 + reloadDip * 0.6;
+  S.gun.position.set(hx + bob, hy + bobY - reloadDip * 0.02 + reloadDip * 0.1, hz + gunKick * 0.07);
+  S.gun.rotation.x = gunKick * 0.22 + reloadDip * 0.95;
+  S.gun.rotation.z = -reloadDip * 0.5;   // слегка заваливаем пистолет, чтобы было видно обойму
+  if (player.reloading > 0) animateReload(clamp((1.4 - player.reloading) / 1.4, 0, 1));
+  else if (reloadStage || (magHolder && !magHolder.visible)) endReloadAnim();
+  updateProjectiles(dt);
   S.gun.visible = player.alive && !player.car;
   if (flashT > 0) {
     flashT -= dt;

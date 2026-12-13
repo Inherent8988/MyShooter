@@ -4,7 +4,7 @@ import { settings } from './settings.js';
 import { S, player, keys, joy, carLook } from './state.js';
 import { show } from './screens.js';
 import { shoot, startReload } from './weapon.js';
-import { toggleCar, radioAction } from './cars.js';
+import { toggleCar, radioAction, actionReady } from './cars.js';
 
 /* Управление: мышь, клавиатура, сенсорный экран */
 
@@ -38,7 +38,8 @@ document.addEventListener('mousemove', (e) => {
 
 document.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
-  if (document.pointerLockElement === $('game')) shoot();
+  if (document.pointerLockElement !== $('game')) return;
+  if (actionReady()) radioAction(); else shoot();
 });
 
 $('game').addEventListener('click', () => {
@@ -163,7 +164,7 @@ if (isTouch) {
     el.addEventListener('touchend', end, opt);
     el.addEventListener('touchcancel', end, opt);
   }
-  holdBtn('tFire', () => { S.touchFire = true; shoot(); }, () => { S.touchFire = false; });
+  holdBtn('tFire', () => { if (actionReady()) { radioAction(); return; } S.touchFire = true; shoot(); }, () => { S.touchFire = false; });
   holdBtn('tJump', () => { keys.Space = true; }, () => { keys.Space = false; });
   holdBtn('tReload', () => startReload());
   holdBtn('tCrouch', () => { S.touchCrouch = !S.touchCrouch; $('tCrouch').classList.toggle('active', S.touchCrouch); });

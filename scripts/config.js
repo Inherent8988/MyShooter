@@ -29,7 +29,10 @@ export const SUN_DIR = new THREE.Vector3(35, 55, 20).normalize();
 /* Оружие в руке. Модель лежит в папке models/ (делается в Blockbench, формат .bbmodel).
    Единицы модели — «пиксели» Blockbench (16 = 1 блок), scale переводит их в метры. */
 export const WEAPON = {
-  model: 'models/Pistol.bbmodel',
+  dir: 'models/Pistol/',             // папка с моделями оружия
+  model: 'Pistol.bbmodel',           // сам пистолет
+  bulletModel: 'BULLET.bbmodel',     // пуля, которая вылетает при выстреле
+  magazineModel: 'MAGAZINE_FOR_PISTOL.bbmodel',   // обойма (анимация перезарядки)
   scale: 0.02,                       // размер модели
   offset: [0, -0.16, -0.02],         // сдвиг модели внутри «руки» (x вправо, y вверх, -z вперёд)
   rotation: [0, 0, 0],               // поворот модели в градусах (x, y, z)
@@ -37,4 +40,8 @@ export const WEAPON = {
   pixelArt: true,                    // true — чёткие пиксели, false — сглаживание текстур
   glow: 0.3,                         // подсветка тёмных текстур, чтобы пистолет не был чёрным
   hand: [0.22, -0.2, -0.5],          // положение «руки» относительно камеры
+  bulletScale: 0.03,                 // размер пули
+  bulletSpeed: 95,                   // скорость полёта пули, м/с
+  // обойма в единицах модели пистолета: pos — где стоит в рукояти, rotY — поворот вокруг вертикали
+  magazine: { pos: [0, -2, 0], rotY: 90, out: [0, -14, 0] },
 };

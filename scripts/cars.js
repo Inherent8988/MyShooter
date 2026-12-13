@@ -12,6 +12,8 @@ import { killBot } from './bots.js';
 
 let fovBoost = 0, actAvail = false, lastUse = '', lastAct = false, lastSpeedTxt = '';
 
+export function actionReady() { return !!player.car && actAvail; }
+
 export function radioAction() {
   if (!player.car || !actAvail) return;
   radio.on = !radio.on;
@@ -182,12 +184,15 @@ export function carCamera() {
   S.camera.updateMatrixWorld(true);
 }
 
+// Нужно смотреть именно на радио: угол между взглядом и направлением на радио
+const _fw = new THREE.Vector3();
 function lookingAtRadio() {
   const c = player.car;
   if (!c) return false;
   c.radio.getWorldPosition(_rv);
-  _rv.project(S.camera);
-  return _rv.z > -1 && _rv.z < 1 && Math.abs(_rv.x) < 0.25 && Math.abs(_rv.y) < 0.7;
+  _rv.sub(S.camera.position).normalize();
+  S.camera.getWorldDirection(_fw);
+  return _fw.dot(_rv) > Math.cos(0.2);
 }
 
 export function updatePrompts() {
@@ -207,7 +212,9 @@ export function updatePrompts() {
   if (act !== lastAct) {
     lastAct = act;
     $('hintAct').classList.toggle('hidden', !act);
-    $('tAct').classList.toggle('hidden', !act);
+    // кнопка «стрелять» превращается в «Действие», пока смотришь на радио
+    document.body.classList.toggle('actready', act);
+    $('tFire').textContent = act ? 'Действие' : 'Огонь';
   }
 }
 

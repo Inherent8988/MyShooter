@@ -9,5 +9,6 @@ import './input.js';
 import './game.js';
 import { S, player, cars, carLook, bots, keys } from './state.js';
 import { radio } from './radio.js';
+import { shoot } from './weapon.js';
 
-if (location.search.includes('debug')) window.__vs = { S, player, cars, radio, carLook, bots, keys };
+if (location.search.includes('debug')) window.__vs = { S, player, cars, radio, carLook, bots, keys, shoot };
